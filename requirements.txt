@@ -1,0 +1,4 @@
+strands-agents[ollama]>=1.36.0,<2
+pydantic>=2.10,<3
+filelock>=3.20,<4
+tzdata>=2025.2

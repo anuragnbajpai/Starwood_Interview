@@ -1,0 +1,38 @@
+[
+  {
+    "status": "submitted",
+    "quote_id": "6392f73d-e559-42c2-b918-a50f095055f4",
+    "quoted_on": "2026-12-14",
+    "user_email": "alice.chen@example.com",
+    "order_id": "ORD-1011",
+    "item_id": "ITM-513",
+    "item_name": "Wireless Charging Pad",
+    "item_condition": "opened",
+    "has_original_packaging": true,
+    "quantity": 1,
+    "reason": "",
+    "currency": "USD",
+    "subtotal": "40.00",
+    "restocking_fee": "6.00",
+    "return_shipping_fee": "0.00",
+    "refund_amount": "34.00",
+    "return_deadline": "2027-01-10",
+    "policy": {
+      "item_id": "ITM-513",
+      "sku": "ELE-CHG-13",
+      "name": "Wireless Charging Pad",
+      "category": "electronics",
+      "unit_price": 40.0,
+      "return_window_days": 30,
+      "refund_pct_unopened": 1.0,
+      "refund_pct_opened": 0.85,
+      "defective_full_refund_eligible": true,
+      "return_shipping_fee": 0.0,
+      "requires_original_packaging": true,
+      "policy_notes": "Standard 30-day electronics policy."
+    },
+    "return_request_id": "RET-2803E9A6790D",
+    "user_agreed": true,
+    "created_at": "2026-12-15T04:25:42.854406+00:00"
+  }
+]

@@ -1,0 +1,189 @@
+[
+  {
+    "order_id": "ORD-1011",
+    "customer_name": "Alice Chen",
+    "customer_email": "alice.chen@example.com",
+    "order_date": "2026-12-09",
+    "delivery_date": "2026-12-11",
+    "status": "delivered",
+    "customer_note": "Second holiday gift purchase.",
+    "items": [
+      {
+        "item_id": "ITM-513",
+        "name": "Wireless Charging Pad",
+        "category": "electronics",
+        "price": 40.00,
+        "quantity": 2
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1012",
+    "customer_name": "Alice Chen",
+    "customer_email": "alice.chen@example.com",
+    "order_date": "2026-10-05",
+    "delivery_date": "2026-10-08",
+    "status": "delivered",
+    "customer_note": "Older order outside 30-day window.",
+    "items": [
+      {
+        "item_id": "ITM-514",
+        "name": "Laptop Sleeve 14-inch",
+        "category": "accessories",
+        "price": 35.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1013",
+    "customer_name": "Marcus Vance",
+    "customer_email": "m.vance@example.com",
+    "order_date": "2026-12-10",
+    "delivery_date": "2026-12-12",
+    "status": "delivered",
+    "customer_note": "Replacement desk mat.",
+    "items": [
+      {
+        "item_id": "ITM-515",
+        "name": "Felt Desk Mat",
+        "category": "home_office",
+        "price": 45.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1014",
+    "customer_name": "Sarah Jenkins",
+    "customer_email": "sarah.j@example.com",
+    "order_date": "2026-12-04",
+    "delivery_date": "2026-12-07",
+    "status": "delivered",
+    "customer_note": "Recent order within return window.",
+    "items": [
+      {
+        "item_id": "ITM-516",
+        "name": "Ring Light Kit",
+        "category": "electronics",
+        "price": 60.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1015",
+    "customer_name": "Priya Patel",
+    "customer_email": "priya.patel@example.com",
+    "order_date": "2026-11-25",
+    "delivery_date": "2026-11-28",
+    "status": "delivered",
+    "customer_note": "Previous delivered order.",
+    "items": [
+      {
+        "item_id": "ITM-517",
+        "name": "Monitor Riser Stand",
+        "category": "home_office",
+        "price": 55.00,
+        "quantity": 1
+      },
+      {
+        "item_id": "ITM-518",
+        "name": "Cable Management Tray",
+        "category": "accessories",
+        "price": 25.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1016",
+    "customer_name": "Jordan Taylor",
+    "customer_email": "jtaylor@example.com",
+    "order_date": "2026-11-18",
+    "delivery_date": "2026-11-21",
+    "status": "delivered",
+    "customer_note": "Order 1 of 3 for Jordan.",
+    "items": [
+      {
+        "item_id": "ITM-519",
+        "name": "USB-C Hub 7-in-1",
+        "category": "electronics",
+        "price": 50.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1017",
+    "customer_name": "Jordan Taylor",
+    "customer_email": "jtaylor@example.com",
+    "order_date": "2026-12-01",
+    "delivery_date": "2026-12-04",
+    "status": "refunded",
+    "customer_note": "Order 2 of 3 - already refunded.",
+    "items": [
+      {
+        "item_id": "ITM-520",
+        "name": "External SSD 1TB",
+        "category": "electronics",
+        "price": 110.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1018",
+    "customer_name": "Jordan Taylor",
+    "customer_email": "jtaylor@example.com",
+    "order_date": "2026-12-12",
+    "delivery_date": null,
+    "status": "in_transit",
+    "customer_note": "Order 3 of 3 - still shipping.",
+    "items": [
+      {
+        "item_id": "ITM-521",
+        "name": "Noise-Isolating Earbuds",
+        "category": "electronics",
+        "price": 75.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1019",
+    "customer_name": "David Kim",
+    "customer_email": "dkim88@example.com",
+    "order_date": "2026-12-11",
+    "delivery_date": "2026-12-13",
+    "status": "delivered",
+    "customer_note": "Third order - same category as ORD-1004 to test disambiguation.",
+    "items": [
+      {
+        "item_id": "ITM-522",
+        "name": "Wireless Travel Mouse",
+        "category": "electronics",
+        "price": 45.00,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1020",
+    "customer_name": "David Kim",
+    "customer_email": "david.kim.ny@example.com",
+    "order_date": "2026-12-06",
+    "delivery_date": "2026-12-09",
+    "status": "delivered",
+    "customer_note": "Different customer with identical name.",
+    "items": [
+      {
+        "item_id": "ITM-523",
+        "name": "Mechanical Keycap Set",
+        "category": "accessories",
+        "price": 30.00,
+        "quantity": 1
+      }
+    ]
+  }
+]
