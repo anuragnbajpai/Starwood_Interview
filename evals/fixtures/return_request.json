@@ -1,0 +1,16 @@
+[
+  {
+    "return_request_id": "RET-R6-EXISTING",
+    "quote_id": "r6-existing-quote",
+    "user_email": "archived@example.com",
+    "order_id": "ORD-ARCHIVE",
+    "item_id": "ITM-ARCHIVE",
+    "item_name": "Historical unrelated return",
+    "quantity": 1,
+    "status": "submitted",
+    "refund_amount": "12.00",
+    "currency": "USD",
+    "user_agreed": true,
+    "created_at": "2026-11-01T12:00:00+00:00"
+  }
+]

@@ -4,12 +4,43 @@ from unittest.mock import Mock, patch
 
 from ollama import ResponseError
 from strands.models.ollama import OllamaModel
+from strands.models.gemini import GeminiModel
 
 from app import SupportApplication
-from model_config import check_local_model, create_model_factory
+from model_config import DEFAULT_GEMINI_MODEL, check_local_model, create_model_factory, safe_error_message
 
 
 class ModelConfigurationTests(unittest.TestCase):
+    @patch.dict(os.environ, {"STRANDS_PROVIDER": "gemini", "GEMINI_API_KEY": "fake-test-key"}, clear=True)
+    def test_configured_application_uses_gemini_for_all_agents(self):
+        with patch("strands.models.ollama.OllamaModel", side_effect=AssertionError("Ollama must not be used")):
+            application = SupportApplication("alice.chen@example.com")
+        for agent in (application.query_rewriter, application.orchestrator,
+                      application.return_agent, application.query_agent):
+            self.assertIsInstance(agent.model, GeminiModel)
+            self.assertEqual(agent.model.config["model_id"], DEFAULT_GEMINI_MODEL)
+            self.assertEqual(agent.model.client_args["api_key"], "fake-test-key")
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_gemini_without_key_explains_required_setting(self):
+        with self.assertRaisesRegex(ValueError, "GEMINI_API_KEY"):
+            create_model_factory("gemini")
+
+    @patch.dict(os.environ, {"GOOGLE_API_KEY": "fake-google-key"}, clear=True)
+    def test_gemini_accepts_google_key_and_explicit_model_override(self):
+        model = create_model_factory("gemini", "gemini-2.5-flash")()
+        self.assertEqual(model.config["model_id"], "gemini-2.5-flash")
+        self.assertEqual(model.client_args["api_key"], "fake-google-key")
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "fake-primary", "GOOGLE_API_KEY": "fake-secondary"}, clear=True)
+    def test_gemini_prefers_explicit_gemini_key(self):
+        self.assertEqual(create_model_factory("gemini")().client_args["api_key"], "fake-primary")
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "fake-test-key"}, clear=True)
+    def test_errors_do_not_print_the_api_key(self):
+        self.assertEqual(safe_error_message(ValueError("request failed with fake-test-key")),
+                         "request failed with [REDACTED]")
+
     @patch.dict(os.environ, {}, clear=True)
     def test_default_application_uses_local_models_without_aws(self):
         with patch("strands.models.BedrockModel", side_effect=AssertionError("AWS must not be used")):

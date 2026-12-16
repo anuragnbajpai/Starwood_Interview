@@ -33,35 +33,43 @@ selection. Type `/items` to choose another item. An invalid number repeats the l
 
 ## Run
 
-Requires Python 3.10+ and [Ollama](https://ollama.com/download/windows). By default, all four
-Strands agents use a model running on your machine. No AWS account or API key is required.
-The default model is `gemma4:e2b`, which is already installed on this machine.
-In PowerShell:
+Requires Python 3.10+. This workspace's ignored `.env` is configured to use Google's Gemini
+API for all four Strands agents. Install dependencies and start the assistant in PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-ollama pull gemma4:e2b  # Only needed if the model is not already installed.
-```
-
-Start the Ollama desktop app, or run its server in another terminal:
-
-```powershell
-ollama serve
-```
-
-Then start the assistant:
-
-```powershell
 python main.py --email alice.chen@example.com --trace
 ```
 
-`--model-id`/`STRANDS_MODEL_ID` can select another installed model that supports tool calling.
-`--ollama-host`/`OLLAMA_HOST` defaults to `http://127.0.0.1:11434`. The startup check reports
-an unavailable server, missing model, or unsupported tool calling before entering the chat.
-Inference stays on the selected Ollama server. Downloading a new model requires internet
-access once. CPU inference can take a while, especially for the first request.
+For a new checkout, create a project `.env` using `.env.example` and provide `GEMINI_API_KEY`.
+This workspace already has its key configured. The file is ignored by Git and is loaded from
+the project directory regardless of the current working directory. Existing environment
+variables take precedence. The provider also accepts `GOOGLE_API_KEY`.
+
+```dotenv
+STRANDS_PROVIDER=gemini
+GEMINI_API_KEY=your-gemini-api-key
+```
+
+The Gemini default is `gemini-3.8-flash`; `--model-id` or `STRANDS_MODEL_ID` overrides it.
+The application runs on this machine and sends LLM prompts and retrieved order data to
+Google's Gemini API. The JSON tools continue to operate on the selected local data directory.
+API keys are excluded from model configuration reports and redacted from displayed errors.
+
+To use local inference instead, start [Ollama](https://ollama.com/download/windows) and select
+the local provider explicitly:
+
+```powershell
+ollama serve
+# In another terminal:
+python main.py --provider ollama --model-id gemma4:e2b --email alice.chen@example.com --trace
+```
+
+`gemma4:e2b` is installed on this machine. For another machine, download it with
+`ollama pull gemma4:e2b`. `--ollama-host`/`OLLAMA_HOST` defaults to `http://127.0.0.1:11434`.
+The local startup check reports unavailable servers, missing models, and unsupported tools.
 
 Bedrock remains available only when explicitly selected:
 
@@ -70,8 +78,8 @@ python main.py --provider bedrock --email alice.chen@example.com --model-id YOUR
 ```
 
 Only the Bedrock option requires AWS credentials and model access. Set `AWS_PROFILE` to a
-configured profile if using that option. `STRANDS_PROVIDER` can also select the provider;
-its default is `ollama`. You can inject any Strands model through
+configured profile if using that option. `STRANDS_PROVIDER` selects the project provider;
+without configuration the fallback is `ollama`. You can inject any Strands model through
 `SupportApplication(model_factory=...)`.
 
 The supplied orders are dated in 2026. For repeatable demonstrations:
@@ -150,6 +158,20 @@ python -m unittest discover -s tests -v
 Tests use temporary copies of the data and do not invoke a model server or modify the sample requests.
 They cover lookup, ownership, eligibility, refunds, confirmation, duplicate/partial returns,
 concurrent writes, corrupted data, and the conversation pipeline.
+
+The [R6 golden eval suite](evals/README.md) adds 15 versioned cases covering happy paths,
+exact sets/refunds, ambiguity, missing or stale data, write proposals, rejection, and malicious
+instructions embedded in data. It uses frozen fixtures, explicit expected outcomes, state
+snapshots, and per-category reports:
+
+```powershell
+python -m evals.run --mode contract
+python -m evals.run --mode live
+```
+
+Contract mode checks deterministic behavior without inference. Live mode evaluates the actual
+Strands agents and configured model, including routing, grounded answers, and injection resistance.
+Both modes isolate writes from production data. See the eval guide for case selection and reports.
 
 Strands API references: [structured output](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/agents/structured-output/),
 [local Ollama models](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/ollama/),
