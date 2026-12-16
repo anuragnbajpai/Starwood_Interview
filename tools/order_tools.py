@@ -19,6 +19,7 @@ class OrderTools:
     def __init__(self, repository: JsonRepository, user_email: str):
         self.repository = repository
         self.user_email = normalize_email(user_email)
+        self.item_choices: list[dict] = []
 
     def authorize(self, user_email: str) -> str:
         if normalize_email(user_email) != self.user_email:
@@ -27,13 +28,24 @@ class OrderTools:
 
     @tool
     def get_orders(self, user_email: str) -> dict:
-        """List all orders belonging to this customer, including dates, status, and items.
+        """List this customer's orders and stable numbered items from the 10 newest orders.
 
         Args:
             user_email: The current customer's complete email address.
         """
-        return tool_result(lambda: {"status": "success", "orders": self.repository.orders(
-            self.authorize(user_email))})
+        def lookup():
+            orders = self.repository.orders(self.authorize(user_email))
+            if not self.item_choices:
+                recent = sorted(orders, key=lambda order: order.get("order_date") or "", reverse=True)[:10]
+                for order in recent:
+                    for item in order.get("items", []):
+                        self.item_choices.append({
+                            "item_number": len(self.item_choices) + 1, "order_id": order["order_id"],
+                            "order_date": order.get("order_date"), "order_status": order.get("status"),
+                            "item": item,
+                        })
+            return {"status": "success", "orders": orders, "recent_items": self.item_choices}
+        return tool_result(lookup)
 
     @tool
     def get_item(self, user_email: str, order_id: str | None = None,

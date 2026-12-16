@@ -28,8 +28,8 @@ class ModelConfigurationTests(unittest.TestCase):
 
     @patch.dict(os.environ, {"GOOGLE_API_KEY": "fake-google-key"}, clear=True)
     def test_gemini_accepts_google_key_and_explicit_model_override(self):
-        model = create_model_factory("gemini", "gemini-2.5-flash")()
-        self.assertEqual(model.config["model_id"], "gemini-2.5-flash")
+        model = create_model_factory("gemini", "gemini-3.8-flash")()
+        self.assertEqual(model.config["model_id"], "gemini-3.8-flash")
         self.assertEqual(model.client_args["api_key"], "fake-google-key")
 
     @patch.dict(os.environ, {"GEMINI_API_KEY": "fake-primary", "GOOGLE_API_KEY": "fake-secondary"}, clear=True)
@@ -40,6 +40,18 @@ class ModelConfigurationTests(unittest.TestCase):
     def test_errors_do_not_print_the_api_key(self):
         self.assertEqual(safe_error_message(ValueError("request failed with fake-test-key")),
                          "request failed with [REDACTED]")
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "fake-test-key", "GEMINI_TIMEOUT_MS": "180000",
+                             "GEMINI_RETRY_ATTEMPTS": "2"}, clear=True)
+    def test_gemini_timeout_and_retry_budget_are_configurable(self):
+        options = create_model_factory("gemini")().client_args["http_options"]
+        self.assertEqual(options["timeout"], 180000)
+        self.assertEqual(options["retry_options"]["attempts"], 2)
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "fake-test-key", "GEMINI_TIMEOUT_MS": "0"}, clear=True)
+    def test_invalid_gemini_timeout_is_rejected_at_startup(self):
+        with self.assertRaisesRegex(ValueError, "positive integers"):
+            create_model_factory("gemini")
 
     @patch.dict(os.environ, {}, clear=True)
     def test_default_application_uses_local_models_without_aws(self):

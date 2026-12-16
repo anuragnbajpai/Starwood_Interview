@@ -19,17 +19,34 @@ customer message + conversation history
                           data/return_request.json
 ```
 
-The application dispatches the orchestrator's validated route. The application processes an
-explicit confirmation of a displayed quote directly, so submitting does not require another
-model call. Agent messages cannot authorize a return. Each `SupportApplication` has a separate
-customer identity, conversation history, and pending quote.
-Every new return starts with a numbered list of the items in the customer's 10 most recent
-orders, sorted newest first. Each item has its own number, including items in the same order.
-The list shows item names, order IDs, purchase dates, purchased quantities, and order status.
-The customer replies with a number such as `2` or `item 2`. The application keeps the displayed
-number-to-item mapping in the session and binds subsequent return tools to that selection.
-The list includes purchases regardless of return eligibility; eligibility is checked after
-selection. Type `/items` to choose another item. An invalid number repeats the list.
+Every message follows the same three steps in `app.py`, including item numbers, confirmations,
+and cancellations. The LLM interprets the message, selects the specialist, chooses tools, and
+writes the customer-facing response. Python validates structured outputs and saves history.
+
+| LLM responsibilities | Deterministic Python responsibilities |
+| --- | --- |
+| Rewrite queries, resolve references, and route requests | Validate the route and keep each session bound to its customer email |
+| Show a numbered list, interpret the customer's selection, and ask follow-up questions | Look up orders, assign stable item numbers, and validate the selected item |
+| Explain eligibility and quote the refund | Enforce policy dates, packaging, conditions, remaining quantities, and decimal refund calculations |
+| Interpret confirmation/cancellation, call the appropriate tool, and write the reply | Require a displayed quote and an explicit later confirmation before rechecking terms and atomically saving a request |
+
+For returns, `get_orders` provides `recent_items` from the 10 newest orders. The agent displays
+their item names, order IDs, dates, and quantities, then asks for an item number. It calls
+`select_return_item` to bind that number to the original purchase. It uses `cancel_return` to
+clear a rejected return or restart item selection. Customer wording is interpreted by the LLM;
+the tool rejects invalid numbers and prevents returning an unselected item.
+
+Read the code in this order:
+
+| File | Purpose |
+| --- | --- |
+| `main.py` | Parse CLI settings and run the chat loop |
+| `app.py` | Rewrite -> route -> specialist, with one history record per turn |
+| `agents/` | Prompts, tool lists, and output schemas for the four agents |
+| `tools/order_tools.py` | Customer-scoped lookups and numbered purchase data |
+| `tools/return_tools.py` | Selection, quote state, consent checks, submission, and cancellation |
+| `tools/returns.py` | Eligibility rules, refund math, and duplicate/quantity checks |
+| `tools/repository.py` | JSON reads, file locking, and atomic writes |
 
 ## Run
 
@@ -53,7 +70,10 @@ STRANDS_PROVIDER=gemini
 GEMINI_API_KEY=your-gemini-api-key
 ```
 
-The Gemini default is `gemini-3.8-flash`; `--model-id` or `STRANDS_MODEL_ID` overrides it.
+The Gemini default is `gemini-3.5-flash-lite`; `--model-id` or `STRANDS_MODEL_ID` overrides it.
+Requests use a 120-second timeout and up to three attempts for temporary HTTP failures.
+`GEMINI_TIMEOUT_MS` and `GEMINI_RETRY_ATTEMPTS` override these limits. Retries apply to
+individual API requests; the application does not replay a whole turn or its local tool writes.
 The application runs on this machine and sends LLM prompts and retrieved order data to
 Google's Gemini API. The JSON tools continue to operate on the selected local data directory.
 API keys are excluded from model configuration reports and redacted from displayed errors.
@@ -105,21 +125,24 @@ You: yes
 Assistant: Return request RET-... submitted ... Estimated refund: $34.00 USD.
 ```
 
-After selecting an item number, the assistant asks for missing condition, packaging, or quantity.
-`no`/`/cancel` cancels item selection or a pending quote. `/cancel` also cancels an ongoing return.
-A different
-message also invalidates that quote; a fresh quote must be displayed before confirmation.
+After selecting an item number, the agent asks for missing condition, packaging, or quantity.
+The agent interprets `/items`, `/confirm`, and `/cancel` through the same LLM pipeline as other
+messages. To submit, the write guard requires an explicit confirmation such as `yes` or
+`/confirm` after a response containing the actual item name, order ID, and refund amount.
+A different message invalidates that quote; a fresh quote must be displayed before confirmation.
 History and quotes live in memory for one process; submitted requests persist across restarts.
 
 ## Custom tools and data
 
 | Tool | Inputs and behavior |
 | --- | --- |
-| `get_orders` | `user_email`; lists only that customer's orders. |
+| `get_orders` | `user_email`; lists that customer's orders and stable numbered `recent_items`. |
 | `get_item` | `user_email`, optional `order_id`, partial `item_name`, exact `item_id`; returns all matches and flags ambiguity. |
+| `select_return_item` | `user_email`, `item_number`; validates the numbered choice, selects the purchased item, and returns its policy. |
 | `check_return_eligiblity` | `user_email`, `order_id`, `item_id`, optional `item_condition`, `has_original_packaging`, `quantity`; returns eligibility, reasons, missing fields, and policy. Spelling matches the requested name. |
 | `calculate_refund_amount` | Same selection plus condition, optional packaging, quantity, and reason; creates a session-owned quote including fees and the net refund. |
 | `submit_return` | `user_email`, `quote_id`, `user_agreed`; rechecks eligibility and quote terms, and appends a request only with application-recorded customer consent. |
+| `cancel_return` | `user_email`; clears the quote and selection without writing business files. |
 
 Source data is `data/order.json` and `data/product_return_policy.json`. `orders.json` is used
 only when `order.json` is absent. `--data-dir` selects another directory with these filenames.

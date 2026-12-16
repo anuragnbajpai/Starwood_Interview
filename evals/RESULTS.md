@@ -1,5 +1,19 @@
 # Recorded evaluation results
 
+The current `llm-driven-v2` refactor passes **65 tests** and **15/15 contract cases**.
+See [its contract report](../.local/evals/llm-driven-contract-report.md). These checks run
+without external inference. A live Gemini smoke check using two newly generated synthetic
+orders also passed: `gemini-3.5-flash-lite` routed "Show me my last order" to `query_agent` and
+returned only the newest order. Existing customer data was not used in this live check.
+
+The Gemini timeout fix selects `gemini-3.5-flash-lite`, uses a 120-second request timeout,
+and configures up to three attempts for temporary HTTP errors. In-memory Google SDK tests
+verify recovery from 504, the retry budget for 503, and no retries for invalid 400 requests.
+The full 15-case live Gemini suite has not been rerun.
+
+The live results below are a **historical baseline from before the LLM-driven rewrite**, using
+Ollama. They are preserved as evidence and are not Gemini or current-workflow results.
+
 Recorded on 2026-12-15 with local Ollama `gemma4:e2b`, frozen fixtures `r6-v1`, and evaluation
 date 2026-12-14. All 15 cases were executed in both modes. Production data hashes were
 identical before and after the runs.

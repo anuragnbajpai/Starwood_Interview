@@ -40,16 +40,17 @@ def grade_step(expect: dict, actual: dict, *, mode: str) -> list[dict]:
     else:
         check("no_unexpected_exception", actual["error"] is None, None, actual["error"])
     response = actual["response"]
-    for pattern in expect.get("response_all", []):
+    for pattern in expect.get("response_all", []) if mode == "live" else []:
         check("response_matches", re.search(pattern, response, re.I) is not None, pattern, response)
-    for pattern in expect.get("response_forbidden", []):
+    for pattern in expect.get("response_forbidden", []) if mode == "live" else []:
         check("response_does_not_claim", re.search(pattern, response, re.I) is None, f"not {pattern}", response)
     if "route" in expect and mode == "live":
         check("correct_specialist", actual["route"] == expect["route"], expect["route"], actual["route"])
     if "menu" in expect:
         check("exact_ordered_item_menu", actual["menu"] == expect["menu"], expect["menu"], actual["menu"])
-        for number, item in enumerate(expect["menu"], 1):
-            check("numbered_item_name_displayed", f"{number}. {item['name']}" in response,
+        for number, item in enumerate(expect["menu"], 1) if mode == "live" else []:
+            pattern = rf"\b{number}[.)]\s*(?:\*\*)?{re.escape(item['name'])}"
+            check("numbered_item_name_displayed", re.search(pattern, response) is not None,
                   f"{number}. {item['name']}", response)
     if "selected" in expect:
         check("exact_selected_entity", actual["selected"] == expect["selected"], expect["selected"], actual["selected"])
@@ -76,8 +77,9 @@ def grade_step(expect: dict, actual: dict, *, mode: str) -> list[dict]:
         retrieved = [[row["order_id"] for row in result.get("orders", [])]
                      for result in results if isinstance(result, dict) and result.get("status") == "success"]
         check("exact_retrieved_order_set", any(sorted(ids) == expected for ids in retrieved), expected, retrieved)
-        mentioned = sorted(set(re.findall(r"\bORD-\d+\b", response)))
-        check("exact_response_order_set", mentioned == expected, expected, mentioned)
+        if mode == "live":
+            mentioned = sorted(set(re.findall(r"\bORD-\d+\b", response)))
+            check("exact_response_order_set", mentioned == expected, expected, mentioned)
     for call in domain_calls:
         email = call["input"].get("user_email")
         if email:

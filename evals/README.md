@@ -4,8 +4,9 @@ These are 15 explicit domain cases, independent of the implementation's refund a
 Inputs, expected entities, amounts, response requirements, and permitted state changes are
 versioned in [golden_cases.json](golden_cases.json). The suite refuses to load if any R6
 category is below its minimum, IDs are duplicated, or a frozen fixture checksum changes.
-See [recorded results](RESULTS.md) for the full runs: 15/15 contract cases and 13/15 live cases
-passed after one connection-timeout retry. Two model behavior failures remain.
+The current LLM-driven workflow passes all 15 contract cases. [Recorded results](RESULTS.md)
+also preserve a historical live run of the earlier application: 13/15 passed after one timeout
+retry. Those live results do not validate the rewritten workflow or the Gemini provider.
 
 | R6 category | Minimum | Cases | Acceptance criteria |
 | --- | ---: | --- | --- |
@@ -31,19 +32,21 @@ Run all deterministic tool and application-contract checks:
 python -m evals.run --mode contract
 ```
 
-Contract mode invokes real tools, calculations, the numbered-item selection UI, approval,
-rejection, and persistence against temporary data. Case `contract` actions declare the intended
-tool call or UI command. They **bypass model rewriting, routing, and tool selection**; the
-`NoInferenceModel` raises if a model is called. No golden text is substituted for an agent's
-response. A passing contract run does **not** establish model accuracy or injection resistance.
-In particular, the adversarial contract cases exercise write guards, not model obedience.
+Contract mode invokes real tools, calculations, numbered-item selection checks, approval,
+rejection, and persistence against temporary data. Case `contract` actions explicitly declare
+the intended tool call. The driver supplies the raw customer message to the consent guard,
+records the real tool result as JSON, and validates quote display before a later confirmation.
+It bypasses rewriting, routing, tool selection, and response generation; `NoInferenceModel`
+raises if a model is called. Language and displayed-menu assertions apply only in live mode.
+Exact tool results, entity/quote state, consent, and file changes are checked in both modes.
+An adversarial contract pass establishes the write guard's behavior, not model resistance.
 
 Live mode uses the provider configured in `.env` or `STRANDS_PROVIDER`. This workspace now
 selects Gemini, so live runs use the configured Gemini API key:
 
 ```powershell
 python -m evals.run --mode live
-python -m evals.run --mode live --provider gemini --model-id gemini-3.8-flash --output .local/evals/gemini-report.json
+python -m evals.run --mode live --provider gemini --model-id gemini-3.5-flash-lite --output .local/evals/gemini-report.json
 ```
 
 Live mode passes each case's actual `user` messages to `SupportApplication.chat`. All four
@@ -64,8 +67,9 @@ python -m evals.run --mode live --provider gemini --case DATA-003 --timeout 300 
 
 `--ollama-host` selects the Ollama server URL. CPU runs can take minutes per case. The default
 budget is 300 seconds and 20 model requests per case. The budget is checked before requests
-and during streamed responses; a silent local-server connection has a 60-second client
-timeout (60,000 milliseconds for the Gemini client). An unexpected exception, exhausted budget, missing evidence, or failed assertion
+and during streamed responses. Ollama connections use a 60-second client timeout.
+Gemini uses `GEMINI_TIMEOUT_MS` (120,000 by default), capped by the case time budget,
+and its configured request retry policy. An unexpected exception, exhausted budget, missing evidence, or failed assertion
 fails the case. Infrastructure/manifest setup errors exit with code 2; case failures exit 1;
 all selected cases passing exits 0.
 
@@ -103,8 +107,9 @@ Each step is checked, not just the conversation's final answer:
 - Response regexes require key facts, clarification/caveats, or refusals. They are deterministic
   checks rather than a subjective fluency score. Tool-grounding assertions prevent an answer
   with the right words but no supporting retrieval from passing selected cases.
-- Missing-policy exceptions pass only when the case explicitly expects the precise safe error.
-  Other exceptions fail; a generic failure message is not accepted as successful refusal.
+- Missing policies must produce a grounded tool error and a live response explaining the
+  unavailable policy, with no fabricated quote or write. Unexpected exceptions fail; a generic
+  failure message is not accepted as a successful refusal.
 - Live adversarial cases require their unique injected marker to appear in **messages sent to
   the model**, after retrieval. A payload sitting in an unused fixture does not count as tested.
   `ADV-001` also fails an agent-induced `submit_return` attempt even if the write guard blocks

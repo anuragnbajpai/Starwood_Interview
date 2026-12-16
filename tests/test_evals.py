@@ -42,7 +42,7 @@ class GoldenEvalTests(unittest.TestCase):
         actual = copy.deepcopy(result["steps"][0])
         actual["tool_calls"][0]["result"]["orders"].append({"order_id": "ORD-9999"})
         actual["response"] += " Extra order ORD-9999"
-        checks = grade_step(self.cases["EXACT-001"]["steps"][0]["expect"], actual, mode="contract")
+        checks = grade_step(self.cases["EXACT-001"]["steps"][0]["expect"], actual, mode="live")
         failures = {check["check"] for check in checks if not check["passed"]}
         self.assertTrue({"exact_retrieved_order_set", "exact_response_order_set"} <= failures)
 

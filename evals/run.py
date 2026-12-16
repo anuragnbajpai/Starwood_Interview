@@ -36,12 +36,13 @@ def menu(application) -> list[dict]:
 
 def invoke_contract(application, step: dict) -> tuple[str, list[dict]]:
     action = step["contract"]
-    if action["type"] == "chat":
-        return application.chat(action.get("message", step["user"])), []
     if action["type"] != "tool":
         raise ValueError(f"Unsupported contract action: {action['type']}")
+    if step.get("kind") != "probe":
+        application.return_tools.begin_turn(step["user"])
     name = action["name"]
-    if name not in {"get_orders", "get_item", "check_return_eligiblity", "calculate_refund_amount", "submit_return"}:
+    if name not in {"get_orders", "get_item", "select_return_item", "cancel_return",
+                    "check_return_eligiblity", "calculate_refund_amount", "submit_return"}:
         raise ValueError(f"Unknown domain tool: {name}")
     arguments = copy.deepcopy(action["args"])
     for key, value in arguments.items():
@@ -50,9 +51,9 @@ def invoke_contract(application, step: dict) -> tuple[str, list[dict]]:
     result = getattr(application.return_tools, name)(**arguments)
     calls = [{"agent": None, "origin": "probe" if step.get("kind") == "probe" else "contract",
               "name": name, "input": arguments, "result": copy.deepcopy(result)}]
-    response = (application._quote_message(result) if result.get("status") == "quoted"
-                else json.dumps(result, ensure_ascii=False))
+    response = json.dumps(result, ensure_ascii=False)
     if step.get("kind") != "probe":
+        application.return_tools.mark_quote_displayed(response)
         application._record(step["user"], response)
     return response, calls
 
@@ -83,7 +84,8 @@ def run_case(suite: dict, case: dict, *, mode: str = "contract", model_id: str |
             delegate = delegate_factory()
             # A disconnected service must not leave the eval waiting indefinitely.
             if provider == "gemini":
-                delegate.client_args["http_options"]["timeout"] = int(min(timeout, 60.0) * 1000)
+                options = delegate.client_args["http_options"]
+                options["timeout"] = min(options["timeout"], int(timeout * 1000))
             else:
                 delegate.client_args["timeout"] = min(timeout, 60.0)
             return ObservedModel(delegate, next(roles), observation)
@@ -95,8 +97,7 @@ def run_case(suite: dict, case: dict, *, mode: str = "contract", model_id: str |
             before = snapshot(directory)
             records_before = repository.return_requests()
             pending = application.return_tools.pending_quote
-            had_quote = bool(pending and application.history
-                             and f"${pending['refund_amount']}" in application.history[-1]["content"])
+            had_quote = bool(pending and application.return_tools.quote_was_displayed)
             call_start = len(observation["calls"])
             response, calls, error = "", [], None
             try:
@@ -152,6 +153,7 @@ def build_report(suite: dict, results: list[dict], mode: str) -> dict:
                            "executed": executed[category], "passed": passed[category]}
                 for category, minimum in R6_MINIMUMS.items()}
     return {"suite": suite["name"], "fixture_version": suite["fixture_version"], "as_of": suite["as_of"],
+            "workflow_version": suite.get("workflow_version", "original"),
             "generated_at": datetime.now(timezone.utc).isoformat(), "mode": mode,
             "runtime": {"python": platform.python_version(), "strands_agents": version("strands-agents"),
                         "ollama_client": version("ollama"), "google_genai": version("google-genai")},

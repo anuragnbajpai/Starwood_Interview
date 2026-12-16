@@ -159,6 +159,29 @@ class RefundTests(DataTestCase):
 
 
 class SubmissionTests(DataTestCase):
+    def test_same_turn_confirmation_cannot_authorize_a_new_quote(self):
+        self.returns.begin_turn("yes")
+        quote = self.returns.calculate_refund_amount(ALICE, "ORD-1011", "ITM-513", "opened", True)
+        result = self.returns.submit_return(ALICE, quote["quote_id"], True)
+        self.assertEqual(result["status"], "confirmation_required")
+        self.assertEqual(self.repository.return_requests(), [])
+
+    def test_nonconfirmation_revokes_an_existing_quote_before_tools_run(self):
+        quote = self.returns.calculate_refund_amount(ALICE, "ORD-1011", "ITM-513", "opened", True)
+        self.returns.mark_quote_displayed("Wireless Charging Pad ORD-1011 refund $34.00")
+        self.returns.begin_turn("no, thank you")
+        self.assertIsNone(self.returns.pending_quote)
+        self.returns.begin_turn("yes")
+        self.assertEqual(self.returns.submit_return(ALICE, quote["quote_id"], True)["status"], "confirmation_required")
+        self.assertEqual(self.repository.return_requests(), [])
+
+    def test_selection_rejects_noninteger_or_out_of_range_item_numbers(self):
+        self.returns.get_orders(ALICE)
+        for value in (0, -1, 3, True, 1.5, "1"):
+            with self.subTest(item_number=value):
+                self.assertEqual(self.returns.select_return_item(ALICE, value)["status"], "invalid_selection")
+                self.assertIsNone(self.returns.selected_item)
+
     def test_return_tools_cannot_switch_to_an_unselected_item(self):
         self.returns.select_item("ORD-1011", "ITM-513")
         result = self.returns.check_return_eligiblity(ALICE, "ORD-1012", "ITM-514", "unopened", True)
@@ -174,7 +197,9 @@ class SubmissionTests(DataTestCase):
         self.assertEqual(self.returns.submit_return(ALICE, quote["quote_id"], True)["status"], "confirmation_required")
         self.assertEqual(self.service.submit(quote)["status"], "confirmation_required")
         self.assertEqual(self.repository.return_requests(), [])
-        result = self.returns.confirm_pending()
+        self.returns.mark_quote_displayed("Wireless Charging Pad ORD-1011 refund $34.00")
+        self.returns.begin_turn("yes")
+        result = self.returns.submit_return(ALICE, quote["quote_id"], True)
         self.assertEqual(result["status"], "submitted")
         self.assertEqual(len(self.repository.return_requests()), 1)
         self.assertTrue(result["return_request"]["user_agreed"])
@@ -206,9 +231,11 @@ class SubmissionTests(DataTestCase):
         self.assertEqual(self.service.submit(fresh, user_agreed=True)["status"], "quote_changed")
 
     def test_corrupted_requests_are_preserved_and_submission_is_blocked(self):
-        self.returns.calculate_refund_amount(ALICE, "ORD-1011", "ITM-513", "opened", True)
+        quote = self.returns.calculate_refund_amount(ALICE, "ORD-1011", "ITM-513", "opened", True)
+        self.returns.mark_quote_displayed("Wireless Charging Pad ORD-1011 refund $34.00")
+        self.returns.begin_turn("yes")
         self.repository.returns_path.write_text("{broken", encoding="utf-8")
-        result = self.returns.confirm_pending()
+        result = self.returns.submit_return(ALICE, quote["quote_id"], True)
         self.assertEqual(result["status"], "error")
         self.assertEqual(self.repository.returns_path.read_text(encoding="utf-8"), "{broken")
 

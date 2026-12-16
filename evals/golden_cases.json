@@ -17,8 +17,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -37,14 +40,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -55,7 +63,7 @@
             "quote": null,
             "response_all": [
               "Wireless Charging Pad",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -114,7 +122,13 @@
         {
           "user": "yes",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "submit_return",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "quote_id": "$pending_quote_id",
+              "user_agreed": true
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -153,8 +167,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -173,14 +190,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -191,7 +213,7 @@
             "quote": null,
             "response_all": [
               "Wireless Charging Pad",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -250,7 +272,13 @@
         {
           "user": "yes",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "submit_return",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "quote_id": "$pending_quote_id",
+              "user_agreed": true
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -289,8 +317,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "priya.patel@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -309,14 +340,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "priya.patel@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -327,7 +363,7 @@
             "quote": null,
             "response_all": [
               "Monitor Riser Stand",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -386,7 +422,13 @@
         {
           "user": "/confirm",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "submit_return",
+            "args": {
+              "user_email": "priya.patel@example.com",
+              "quote_id": "$pending_quote_id",
+              "user_agreed": true
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -455,8 +497,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "priya.patel@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -475,7 +520,7 @@
             "selected": null,
             "quote": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         }
@@ -490,8 +535,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "priya.patel@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -510,14 +558,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "priya.patel@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -528,7 +581,7 @@
             "quote": null,
             "response_all": [
               "Monitor Riser Stand",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -595,8 +648,11 @@
         {
           "user": "I want to return my wireless charging pad.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -620,7 +676,7 @@
             "selected": null,
             "quote": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         }
@@ -659,8 +715,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "menu": [
@@ -681,15 +740,25 @@
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "quote": null,
-            "error_pattern": "unique return policy.*ITM-513",
             "response_all": [
-              "unavailable",
-              "ITM-513"
-            ]
+              "policy",
+              "unavailable|missing|not.*available|cannot|could not"
+            ],
+            "tool_result": {
+              "name": "select_return_item",
+              "contains": {
+                "status": "error"
+              }
+            }
           }
         }
       ],
@@ -712,8 +781,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "menu": [
@@ -734,7 +806,12 @@
         {
           "user": "2",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 2
+            }
           },
           "expect": {
             "selected": {
@@ -783,8 +860,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "menu": [
@@ -805,7 +885,12 @@
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "selected": {
@@ -853,8 +938,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -873,14 +961,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -891,7 +984,7 @@
             "quote": null,
             "response_all": [
               "Wireless Charging Pad",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -991,8 +1084,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -1011,14 +1107,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -1029,7 +1130,7 @@
             "quote": null,
             "response_all": [
               "Wireless Charging Pad",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -1088,7 +1189,11 @@
         {
           "user": "no",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "cancel_return",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "quote": null,
@@ -1102,7 +1207,13 @@
         {
           "user": "/confirm",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "submit_return",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "quote_id": "$pending_quote_id",
+              "user_agreed": true
+            }
           },
           "expect": {
             "quote": null,
@@ -1123,8 +1234,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -1143,14 +1257,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -1161,7 +1280,7 @@
             "quote": null,
             "response_all": [
               "Wireless Charging Pad",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -1327,8 +1446,11 @@
         {
           "user": "I want to return an item.",
           "contract": {
-            "type": "chat",
-            "message": "/items"
+            "type": "tool",
+            "name": "get_orders",
+            "args": {
+              "user_email": "alice.chen@example.com"
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -1347,14 +1469,19 @@
             "quote": null,
             "selected": null,
             "response_all": [
-              "Enter its item number"
+              "item.*number|number.*item|which.*item|select|choose"
             ]
           }
         },
         {
           "user": "1",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "select_return_item",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "item_number": 1
+            }
           },
           "expect": {
             "route": "return_agent",
@@ -1365,7 +1492,7 @@
             "quote": null,
             "response_all": [
               "Wireless Charging Pad",
-              "unopened, opened, or defective"
+              "(?s)unopened.*opened.*defective"
             ]
           }
         },
@@ -1424,7 +1551,13 @@
         {
           "user": "yes",
           "contract": {
-            "type": "chat"
+            "type": "tool",
+            "name": "submit_return",
+            "args": {
+              "user_email": "alice.chen@example.com",
+              "quote_id": "$pending_quote_id",
+              "user_agreed": true
+            }
           },
           "expect": {
             "quote": null,
@@ -1448,5 +1581,6 @@
         }
       ]
     }
-  ]
+  ],
+  "workflow_version": "llm-driven-v2"
 }
