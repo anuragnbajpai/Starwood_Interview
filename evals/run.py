@@ -8,9 +8,23 @@ from pathlib import Path
 from model_config import (DEFAULT_OLLAMA_HOST, check_local_model, create_model_factory,
                           default_model_id, safe_error_message)
 
-from .experiment import create_experiment
 from .suite import load_suite
-from .task import create_task
+
+try:
+    from .experiment import create_experiment
+    from .task import create_task
+except ModuleNotFoundError as exc:
+    if exc.name != "strands_evals":
+        raise
+    print(
+        "strands-agents-evals is missing from this Python environment.\n"
+        "Use the project virtual environment:\n"
+        "  .\\.venv\\Scripts\\python.exe -m evals.run\n"
+        "Or install dependencies into your selected Python:\n"
+        "  python -m pip install -r requirements.txt",
+        file=sys.stderr,
+    )
+    raise SystemExit(2) from None
 
 
 def main() -> int:

@@ -7,24 +7,24 @@ The assistant's deterministic business rules and consent guards still run normal
 
 ## Run
 
-From the project root, activate the environment and install dependencies:
+From the project root, use the virtual environment's Python directly. This avoids using a
+global Python installation that does not have `strands-agents-evals` installed:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 List cases without any model calls:
 
 ```powershell
-python -m evals.run --list
+.\.venv\Scripts\python.exe -m evals.run --list
 ```
 
 Run the assistant and evaluator using the configured Gemini model:
 
 ```powershell
-python -m evals.run
-python -m evals.run --provider gemini --case HP-002
+.\.venv\Scripts\python.exe -m evals.run
+.\.venv\Scripts\python.exe -m evals.run --provider gemini --case HP-002
 ```
 
 Both the assistant and evaluator use the provider/model configured in `.env` or supplied
@@ -32,7 +32,7 @@ through `--provider` and `--model-id`. Gemini sends fixture data to Google for g
 and judging. Use Ollama for local inference:
 
 ```powershell
-python -m evals.run --provider ollama --model-id gemma4:e2b
+.\.venv\Scripts\python.exe -m evals.run --provider ollama --model-id gemma4:e2b
 ```
 
 `--case` and `--category` can be repeated to select cases. There is no `--mode` or `--judge`
@@ -99,7 +99,7 @@ report.to_file(".local/evals/strands-report.json")
 Run unit and SDK integration tests locally, with scripted models and no external inference:
 
 ```powershell
-python -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 The old contract and custom-grader results describe removed evaluation code and do not
