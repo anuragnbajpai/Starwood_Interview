@@ -184,17 +184,19 @@ concurrent writes, corrupted data, and the conversation pipeline.
 
 The [R6 golden eval suite](evals/README.md) adds 15 versioned cases covering happy paths,
 exact sets/refunds, ambiguity, missing or stale data, write proposals, rejection, and malicious
-instructions embedded in data. It uses frozen fixtures, explicit expected outcomes, state
-snapshots, and per-category reports:
+instructions embedded in data. It uses only `strands-agents-evals`: native cases, a decorated
+multi-turn task, `Experiment`, and the built-in `OutputEvaluator`:
 
 ```powershell
-python -m evals.run --mode contract
-python -m evals.run --mode live
+python -m evals.run --list
+python -m evals.run
 ```
 
-Contract mode checks deterministic behavior without inference. Live mode evaluates the actual
-Strands agents and configured model, including routing, grounded answers, and injection resistance.
-Both modes isolate writes from production data. See the eval guide for case selection and reports.
+The assistant and evaluator use the configured Gemini or Ollama model. Each case runs against
+temporary copies of frozen fixtures and supplies the actual conversation, tool calls, and
+state changes to the SDK judge. Results and experiments are saved in native SDK format.
+`--list` makes no model calls; evaluation runs use inference for both the assistant and judge.
+See the eval guide for case selection, local Ollama inference, and report paths.
 
 Strands API references: [structured output](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/agents/structured-output/),
 [local Ollama models](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/ollama/),

@@ -1,4 +1,5 @@
-strands-agents[gemini,ollama]>=1.36.0,<2
+strands-agents[gemini,ollama]>=1.67.0,<2
+strands-agents-evals>=1.14.0,<2
 python-dotenv>=1.0,<2
 pydantic>=2.10,<3
 filelock>=3.20,<4
